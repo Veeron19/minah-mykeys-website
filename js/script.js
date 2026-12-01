@@ -67,12 +67,14 @@ form.addEventListener('submit',e=>{
   const bad=r!==true;err.textContent=bad?r:'';el.setAttribute('aria-invalid',bad);if(bad){ok=false;first=first||el}});
  if(!ok){first.focus();st.className='bad';st.textContent='Please fix the highlighted fields.';return}
  const v=Object.fromEntries(new FormData(form));
- const text=`Hello Minah, I'd like to book an event.\n\nName: ${v.name}\nPhone: ${v.phone}\nEmail: ${v.email}\nEvent: ${v.type}\nDate: ${v.date||'TBC'}\nLocation: ${v.loc||'TBC'}\nGuests: ${v.guests||'TBC'}\n\n${v.msg}`;
+ const text=`Hi Minah, my name is ${v.name}.\n\nI'd like to book an event.\nPhone: ${v.phone}\nEmail: ${v.email}\nEvent: ${v.type}\nDate: ${v.date||'TBC'}\nLocation: ${v.loc||'TBC'}\nGuests: ${v.guests||'TBC'}\n\n${v.msg}`;
  const wa='https://wa.me/254737772596?text='+encodeURIComponent(text);
  const mail='mailto:eventsbyminahmykeys@gmail.com?subject='+encodeURIComponent('Event inquiry: '+v.type)+'&body='+encodeURIComponent(text);
  send.disabled=true;send.textContent='Opening WhatsApp\u2026';
- const w=window.open(wa,'_blank','noopener');
+ const w=window.open(wa,'_blank');
+ if(w)w.opener=null;
  setTimeout(()=>{send.disabled=false;send.textContent='Send via WhatsApp';st.className=w?'ok':'bad';
   st.innerHTML='';const a=document.createElement('a');a.href=wa;a.target='_blank';a.rel='noopener';a.textContent='WhatsApp';const b=document.createElement('a');b.href=mail;b.textContent='email';
-  st.append(w?'WhatsApp opened with your details. Press send there to complete your inquiry. Nothing is sent until you do. ':'Your browser blocked the WhatsApp window. ',w?'Prefer ':'Use ',a,w?' again or ':' or ',b,'?')},700);
+  if(w)st.append('WhatsApp opened with your details. Press send there to complete your inquiry. Nothing is sent until you do. Prefer using this link? ',a,' or ',b,'.');
+  else st.append('Your browser blocked the WhatsApp window. Open ',a,' or send by ',b,'.')},700);
 });
